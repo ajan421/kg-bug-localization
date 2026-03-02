@@ -1,0 +1,29 @@
+Bug ID: Time-parseInto-zone-transition
+
+Summary:
+parseInto applies wrong default year when crossing a daylight-savings time transition.
+
+Steps to Reproduce:
+1. Use a ReadWritableInstant around a DST boundary (e.g., Europe/Berlin, 2011-03-27).
+2. Call parseInto(instant, "2011-03-27T02:30", 0) on a formatter that parses local date-times.
+3. Use a chronology with a non-UTC zone.
+
+Expected:
+Parsed instant should be consistent with the specified local time or fail with
+a clear error if the time is invalid during the DST gap.
+
+Actual:
+The computed millis jump by one hour compared to expected because the default year
+is taken from a zone-adjusted instant rather than the original chronology, causing
+an off-by-one-hour error around DST transitions.
+
+Stack Trace:
+org.joda.time.IllegalInstantException: Illegal instant due to time zone offset transition
+    at org.joda.time.DateTimeZone.convertLocalToUTC(DateTimeZone.java:925)
+    at org.joda.time.chrono.ZonedChronology$ZonedDateTimeField.set(ZonedChronology.java:469)
+    at org.joda.time.format.DateTimeParserBucket.computeMillis(DateTimeParserBucket.java:465)
+    at org.joda.time.format.DateTimeFormatter.parseInto(DateTimeFormatter.java:714)
+
+Suspected Location:
+org.joda.time.format.DateTimeFormatter.parseInto(ReadWritableInstant, String, int)
+org.joda.time.format.DateTimeParserBucket.computeMillis(boolean, String)

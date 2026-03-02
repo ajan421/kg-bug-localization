@@ -1,0 +1,26 @@
+Bug ID: Compress-verifyChecksum-header
+
+Summary:
+verifyCheckSum accepts invalid TAR header with garbage checksum field.
+
+Steps to Reproduce:
+1. Create a TAR file with an invalid checksum in the header
+   (e.g., overwrite the checksum bytes with "00000000").
+2. Call TarArchiveEntry.verifyCheckSum(byte[] header) on that header.
+3. Observe the result.
+
+Expected:
+Method should reject the entry and return false for clearly invalid checksum values.
+
+Actual:
+verifyCheckSum returns true for some malformed headers because it mis-parses the
+checksum field and treats random digits as valid by computing storedSum inline
+instead of using the parseOctal utility method.
+
+Stack Trace:
+java.lang.AssertionError: expected false but was true
+    at org.apache.commons.compress.archivers.tar.TarUtilsTest.testVerifyCheckSum(TarUtilsTest.java:88)
+    at org.apache.commons.compress.archivers.tar.TarUtils.verifyCheckSum(TarUtils.java:234)
+
+Suspected Location:
+org.apache.commons.compress.archivers.tar.TarUtils.verifyCheckSum(byte[])

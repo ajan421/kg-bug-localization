@@ -1,0 +1,21 @@
+Bug ID: JacksonCore-nextToken-filtering
+
+Summary:
+FilteringJsonParser.nextToken() returns extra tokens when allowMultipleMatches is disabled.
+
+Steps to Reproduce:
+1. Configure a FilteringJsonParser with:
+   - allowMultipleMatches = false
+   - includePath = false
+   - a simple property filter that matches a single field.
+2. Parse a JSON document with multiple matching fields in nested objects.
+3. Iterate over tokens using nextToken().
+
+Expected:
+Only the first matching subtree should be exposed when allowMultipleMatches = false.
+
+Actual:
+Parser continues to expose tokens after the first match, including extra structural tokens at the end of the document.
+
+Suspected Location:
+com.fasterxml.jackson.core.filter.FilteringJsonParser.nextToken()

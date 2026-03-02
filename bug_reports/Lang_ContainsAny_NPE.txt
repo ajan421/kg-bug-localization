@@ -1,0 +1,31 @@
+Bug ID: Lang-containsAny-NPE
+
+Summary:
+NullPointerException when calling StringUtils.containsAny on surrogate-pair strings.
+
+Steps to Reproduce:
+1. Build and run the Lang project tests.
+2. Add the following test:
+
+    public void testContainsAnySurrogatePair() {
+        String s = "\uD83D\uDE00abc"; // emoji + "abc"
+        char[] chars = new char[] {'\uD83D', '\uDE00'};
+        assertTrue(StringUtils.containsAny(s, chars));
+    }
+
+3. Execute the test.
+
+Expected:
+containsAny returns true or at least does not throw.
+
+Actual:
+Method throws NullPointerException or returns incorrect result when encountering
+a high-surrogate at the end of the string because surrogate pairs are not handled.
+
+Stack Trace:
+java.lang.NullPointerException
+    at org.apache.commons.lang3.StringUtils.containsAny(StringUtils.java:1570)
+    at org.apache.commons.lang3.StringUtilsTest.testContainsAnySurrogatePair(StringUtilsTest.java:42)
+
+Suspected Location:
+org.apache.commons.lang3.StringUtils.containsAny(CharSequence, char[])
